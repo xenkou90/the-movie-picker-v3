@@ -1,5 +1,85 @@
-# The Movie Picker
+# The Movie Picker — Random Movie Recommender
 
-Can't decide what to watch? Get a random movie you haven't seen yet.
+[![CI](https://github.com/xenkou90/the-movie-picker-v3/actions/workflows/ci.yml/badge.svg)](https://github.com/xenkou90/the-movie-picker-v3/actions/workflows/ci.yml)
 
-A mobile-first web app built with Next.js and TypeScript. Work in progress: v3 is a full rebuild of [the original version](https://github.com/xenkou90/the-movie-picker).
+A mobile-first web app that picks a random movie for you from a curated pool of about 10,000 films. Upload your watched list (a Letterboxd or IMDb export, or a simple CSV) and it only suggests movies you haven't seen. There are no accounts: your list stays on your device. It's a ground-up rebuild of the original app, moving from Python, Flask, SQLite and vanilla HTML, CSS and JavaScript to **Next.js, React, TypeScript and Tailwind CSS**.
+
+> **Status:** in development. The original version's source remains at [the-movie-picker](https://github.com/xenkou90/the-movie-picker).
+
+## Why rebuild it
+
+The original app worked, but it had problems that couldn't be fixed without a new design:
+
+- Uploaded watched lists were stored in one shared table on the server. Every visitor's upload was merged into the same list, and "Reset" cleared it for everyone.
+- Matching compared exact titles only. It ignored the release year, so a remake hid the original, and differences in capitalization or accents broke matches.
+- Only CSV files with a `Name` column could be read, so IMDb exports failed.
+- The movie pool held fewer than 200 films and was reshuffled every six hours, which is far too small for someone who has seen thousands of movies.
+- The CSV upload was hidden on mobile, even though most people decide what to watch on their phone.
+- The TMDB API key was committed to the repository (it has since been rotated).
+
+The goal is the same idea and visual identity, rebuilt mobile-first, with typed and tested logic and the user's data kept on their own device.
+
+## Tech stack
+
+- [Next.js](https://nextjs.org) 16 (App Router)
+- React 19 and TypeScript (strict mode, with checked index access)
+- Tailwind CSS 4
+- [Vitest](https://vitest.dev) unit tests
+- ESLint (including a rule that keeps the shared logic free of framework code) and Prettier
+- GitHub Actions CI
+- Movie data from [TMDB](https://www.themoviedb.org)
+
+## Architecture
+
+- `src/app` holds the Next.js pages, layouts and (later) API routes.
+- `src/core` holds plain TypeScript logic shared by the browser, the server and a future phone app. It may not import React, Next.js, Node.js built-ins or app code; ESLint enforces this.
+- Key decisions are recorded as short Architecture Decision Records:
+  - [0001. Store the movie pool as a JSON file, not in a database](docs/decisions/0001-json-movie-pool.md)
+  - [0002. Keep the watched list on the user's device](docs/decisions/0002-watched-list-on-device.md)
+
+## Getting started
+
+Requires [Node.js](https://nodejs.org) 26 (LTS). With [nvm](https://github.com/nvm-sh/nvm), `nvm use` picks up the version from `.nvmrc`.
+
+```bash
+nvm use
+npm ci
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+| Command                | What it does                                         |
+| ---------------------- | ---------------------------------------------------- |
+| `npm run dev`          | Start the development server                         |
+| `npm run format`       | Format all files with Prettier                       |
+| `npm run format:check` | Check formatting without changing files              |
+| `npm run lint`         | Check the code with ESLint                           |
+| `npm run typecheck`    | Generate route types and check types with TypeScript |
+| `npm test`             | Run the unit tests once                              |
+| `npm run test:watch`   | Run the unit tests on every save                     |
+| `npm run build`        | Create a production build                            |
+| `npm start`            | Run the production build                             |
+
+## Workflow
+
+- `main` is protected and always deployable. All work happens on feature branches.
+- Every pull request is checked by GitHub Actions: formatting, linting, type checking, unit tests and a production build. A pull request can't be merged unless all checks pass.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org).
+- Pull requests are merged with rebase merging, so every individual commit stays visible in a linear history.
+- Milestones are tagged, starting with `v0.1-foundation`.
+
+## Roadmap
+
+- [x] Project foundation: tooling, unit tests, CI, branch protection
+- [ ] Core logic: CSV reading, title matching, random pick
+- [ ] Movie data: TMDB sync and API routes
+- [ ] First deployment: Docker, nginx, HTTPS
+- [ ] Picker: pick button, movie card, loading and error states
+- [ ] Watched list: CSV upload, stored on the device
+- [ ] About page, search engine basics, accessibility and performance review
+- [ ] Launch on the new domain
+
+## Credits
+
+Imagined, created & designed by Xeno. Logo and branding © Xeno. All rights reserved.
