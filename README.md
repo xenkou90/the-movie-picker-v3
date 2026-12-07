@@ -72,7 +72,7 @@ Then open http://localhost:3000.
 ## Roadmap
 
 - [x] Project foundation: tooling, unit tests, CI, branch protection
-- [ ] Core logic: CSV reading, title matching, random pick
+- [x] Core logic: CSV reading, title matching, random pick
 - [ ] Movie data: TMDB sync and API routes
 - [ ] First deployment: Docker, nginx, HTTPS
 - [ ] Picker: pick button, movie card, loading and error states
