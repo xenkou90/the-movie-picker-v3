@@ -25,6 +25,7 @@ The goal is the same idea and visual identity, rebuilt mobile-first, with typed 
 - React 19 and TypeScript (strict mode, with checked index access)
 - Tailwind CSS 4
 - [Vitest](https://vitest.dev) unit tests
+- [Zod](https://zod.dev) to validate data at the boundaries (environment, TMDB responses, files)
 - ESLint (including a rule that keeps the shared logic free of framework code) and Prettier
 - GitHub Actions CI
 - Movie data from [TMDB](https://www.themoviedb.org)
@@ -44,10 +45,11 @@ Requires [Node.js](https://nodejs.org) 26 (LTS). With [nvm](https://github.com/n
 ```bash
 nvm use
 npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. The movie data needs a TMDB API Read Access Token in `.env.local` (themoviedb.org → Settings → API); the pages and the tests run without it.
 
 | Command                | What it does                                         |
 | ---------------------- | ---------------------------------------------------- |
