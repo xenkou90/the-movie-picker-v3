@@ -34,6 +34,8 @@ The goal is the same idea and visual identity, rebuilt mobile-first, with typed 
 
 - `src/app` holds the Next.js pages, layouts and (later) API routes.
 - `src/core` holds plain TypeScript logic shared by the browser, the server and a future phone app. It may not import React, Next.js, Node.js built-ins or app code; ESLint enforces this.
+- `src/server` holds server-only code: the environment, the TMDB client and the movie pool.
+- `scripts` holds command-line tools: the TMDB sync and a watched-list check. They reuse the same code as the app.
 - Key decisions are recorded as short Architecture Decision Records:
   - [0001. Store the movie pool as a JSON file, not in a database](docs/decisions/0001-json-movie-pool.md)
   - [0002. Keep the watched list on the user's device](docs/decisions/0002-watched-list-on-device.md)
@@ -51,17 +53,19 @@ npm run dev
 
 Then open http://localhost:3000. The movie data needs a TMDB API Read Access Token in `.env.local` (themoviedb.org → Settings → API); the pages and the tests run without it.
 
-| Command                | What it does                                         |
-| ---------------------- | ---------------------------------------------------- |
-| `npm run dev`          | Start the development server                         |
-| `npm run format`       | Format all files with Prettier                       |
-| `npm run format:check` | Check formatting without changing files              |
-| `npm run lint`         | Check the code with ESLint                           |
-| `npm run typecheck`    | Generate route types and check types with TypeScript |
-| `npm test`             | Run the unit tests once                              |
-| `npm run test:watch`   | Run the unit tests on every save                     |
-| `npm run build`        | Create a production build                            |
-| `npm start`            | Run the production build                             |
+| Command                               | What it does                                                           |
+| ------------------------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`                         | Start the development server                                           |
+| `npm run format`                      | Format all files with Prettier                                         |
+| `npm run format:check`                | Check formatting without changing files                                |
+| `npm run lint`                        | Check the code with ESLint                                             |
+| `npm run typecheck`                   | Generate route types and check types with TypeScript                   |
+| `npm test`                            | Run the unit tests once                                                |
+| `npm run test:watch`                  | Run the unit tests on every save                                       |
+| `npm run sync`                        | Build the movie pool from TMDB into `data/pool.json` (needs the token) |
+| `npm run check-watched -- <file.csv>` | Show how a watched-list CSV matches the pool                           |
+| `npm run build`                       | Create a production build                                              |
+| `npm start`                           | Run the production build                                               |
 
 ## Workflow
 
