@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/xenkou90/the-movie-picker-v3/actions/workflows/ci.yml/badge.svg)](https://github.com/xenkou90/the-movie-picker-v3/actions/workflows/ci.yml)
 
-A mobile-first web app that picks a random movie for you from a curated pool of about 10,000 films. Upload your watched list (a Letterboxd or IMDb export, or a simple CSV) and it only suggests movies you haven't seen. There are no accounts: your list stays on your device. It's a ground-up rebuild of the original app, moving from Python, Flask, SQLite and vanilla HTML, CSS and JavaScript to **Next.js, React, TypeScript and Tailwind CSS**.
+A mobile-first web app that picks a random movie for you from a curated pool of about 15,000 films. Upload your watched list (a Letterboxd or IMDb export, or a simple CSV) and it only suggests movies you haven't seen. There are no accounts: your list stays on your device. It's a ground-up rebuild of the original app, moving from Python, Flask, SQLite and vanilla HTML, CSS and JavaScript to **Next.js, React, TypeScript and Tailwind CSS**.
 
 > **Status:** in development. The original version's source remains at [the-movie-picker](https://github.com/xenkou90/the-movie-picker).
 
