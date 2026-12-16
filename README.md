@@ -78,6 +78,20 @@ Then open http://localhost:3000. The movie data needs a TMDB API Read Access Tok
 | `npm run build`                       | Create a production build                                              |
 | `npm start`                           | Run the production build                                               |
 
+## Running with Docker
+
+The app and the TMDB sync each have their own image, built from one `Dockerfile` and run with Docker Compose. Both read the token from `.env.local`.
+
+```bash
+docker compose --profile tools build   # build the app and sync images
+docker compose up -d                   # start the app on http://localhost:3000
+docker compose run --rm sync           # refresh data/pool.json from TMDB
+docker compose logs -f app             # follow the app's logs
+docker compose down                    # stop the app
+```
+
+The app reads `data/pool.json` read-only and picks up a new pool without a restart.
+
 ## Workflow
 
 - `main` is protected and always deployable. All work happens on feature branches.
