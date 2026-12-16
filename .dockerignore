@@ -1,0 +1,16 @@
+# Rebuilt inside the image
+
+node_modules
+.next
+
+# Secrets and local data: never part of an image
+
+.env*
+data
+
+# Not needed to build or run the app
+
+.git
+.github
+coverage
+*.log
