@@ -1,0 +1,37 @@
+name: movie-picker
+
+services:
+  app:
+    build:
+      context: .
+      target: runner
+    image: movie-picker:${TAG:-dev}
+    pull_policy: never
+    restart: unless-stopped
+    env_file: .env.local
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data:/app/data:ro
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  sync:
+    build:
+      context: .
+      target: sync
+    image: movie-picker-sync:${TAG:-dev}
+    pull_policy: never
+    env_file: .env.local
+    volumes:
+      - ./data:/app/data
+    profiles:
+      - tools
