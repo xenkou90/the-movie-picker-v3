@@ -40,6 +40,17 @@ The goal is the same idea and visual identity, rebuilt mobile-first, with typed 
   - [0001. Store the movie pool as a JSON file, not in a database](docs/decisions/0001-json-movie-pool.md)
   - [0002. Keep the watched list on the user's device](docs/decisions/0002-watched-list-on-device.md)
 
+## API
+
+The web app and a future phone app use the same HTTP API. Errors return a code, like `{ "error": "not-in-pool" }`, and the client decides how to word it.
+
+| Endpoint                 | Returns                                                    |
+| ------------------------ | ---------------------------------------------------------- |
+| `GET /api/health`        | Status and pool size (`503` when there is no pool)         |
+| `GET /api/v1/pick`       | A random movie with full details (never cached)            |
+| `GET /api/v1/movies/:id` | Details for one movie in the pool (`404` for other films)  |
+| `GET /api/v1/pool`       | The whole pool, for picking on the device (with an `ETag`) |
+
 ## Getting started
 
 Requires [Node.js](https://nodejs.org) 26 (LTS). With [nvm](https://github.com/nvm-sh/nvm), `nvm use` picks up the version from `.nvmrc`.
@@ -79,7 +90,7 @@ Then open http://localhost:3000. The movie data needs a TMDB API Read Access Tok
 
 - [x] Project foundation: tooling, unit tests, CI, branch protection
 - [x] Core logic: CSV reading, title matching, random pick
-- [ ] Movie data: TMDB sync and API routes
+- [x] Movie data: TMDB sync and API routes
 - [ ] First deployment: Docker, nginx, HTTPS
 - [ ] Picker: pick button, movie card, loading and error states
 - [ ] Watched list: CSV upload, stored on the device
@@ -89,3 +100,5 @@ Then open http://localhost:3000. The movie data needs a TMDB API Read Access Tok
 ## Credits
 
 Imagined, created & designed by Xeno. Logo and branding © Xeno. All rights reserved.
+
+Movie data and images from [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.
