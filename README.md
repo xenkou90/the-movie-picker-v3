@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/xenkou90/the-movie-picker-v3/actions/workflows/ci.yml/badge.svg)](https://github.com/xenkou90/the-movie-picker-v3/actions/workflows/ci.yml)
 
+**Live:** https://whatshouldiwatch.site
+
 A mobile-first web app that picks a random movie for you from a curated pool of about 15,000 films. Upload your watched list (a Letterboxd or IMDb export, or a simple CSV) and it only suggests movies you haven't seen. There are no accounts: your list stays on your device. It's a ground-up rebuild of the original app, moving from Python, Flask, SQLite and vanilla HTML, CSS and JavaScript to **Next.js, React, TypeScript and Tailwind CSS**.
 
 > **Status:** in development. The original version's source remains at [the-movie-picker](https://github.com/xenkou90/the-movie-picker).
@@ -100,6 +102,37 @@ echo "APP_PORT=3002" >> .env
 
 The app reads `data/pool.json` read-only and picks up a new pool without a restart.
 
+## Deployment
+
+Production runs at **https://whatshouldiwatch.site** on a small Ubuntu server. Docker Compose runs the app, bound to `127.0.0.1` only, and nginx in front of it handles HTTPS (Let's Encrypt), the HTTP → HTTPS redirect and the `www` → main domain redirect.
+
+The project folder on the server has two files that are not in Git:
+
+| File         | Contents                                                                   |
+| ------------ | -------------------------------------------------------------------------- |
+| `.env.local` | `TMDB_READ_TOKEN`, with permissions `600`                                  |
+| `.env`       | `APP_PORT` (the host port nginx forwards to) and `TAG` (the image version) |
+
+Every image is tagged with the short commit ID it was built from, so you always know which code is running.
+
+### Deploy a new version
+
+```bash
+git pull
+sed -i "s/^TAG=.*/TAG=$(git rev-parse --short HEAD)/" .env
+docker compose --profile tools build
+docker compose up -d
+docker compose ps
+```
+
+### Roll back
+
+Older images stay on the server, so a rollback needs no rebuild: set `TAG` in `.env` back to the previous commit ID and run `docker compose up -d`.
+
+### Pool sync
+
+A weekly cron job (Mondays, 04:17 UTC) runs `docker compose run --rm -T sync` under `flock` and appends its output to a log file. The app picks up the new pool without a restart.
+
 ## Workflow
 
 - `main` is protected and always deployable. All work happens on feature branches.
@@ -113,7 +146,7 @@ The app reads `data/pool.json` read-only and picks up a new pool without a resta
 - [x] Project foundation: tooling, unit tests, CI, branch protection
 - [x] Core logic: CSV reading, title matching, random pick
 - [x] Movie data: TMDB sync and API routes
-- [ ] First deployment: Docker, nginx, HTTPS
+- [x] First deployment: Docker, nginx, HTTPS
 - [ ] Picker: pick button, movie card, loading and error states
 - [ ] Watched list: CSV upload, stored on the device
 - [ ] About page, search engine basics, accessibility and performance review
