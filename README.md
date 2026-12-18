@@ -90,6 +90,14 @@ docker compose logs -f app             # follow the app's logs
 docker compose down                    # stop the app
 ```
 
+The app is published on `127.0.0.1:3000` by default. To use another host port (for example when 3000 is already taken), set `APP_PORT` in a `.env` file next to `compose.yaml`:
+
+```bash
+echo "APP_PORT=3002" >> .env
+```
+
+`.env` is read by `docker compose` itself to fill in `compose.yaml`; the app's secrets stay in `.env.local`.
+
 The app reads `data/pool.json` read-only and picks up a new pool without a restart.
 
 ## Workflow
