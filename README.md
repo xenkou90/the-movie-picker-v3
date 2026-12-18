@@ -129,6 +129,19 @@ docker compose ps
 
 Older images stay on the server, so a rollback needs no rebuild: set `TAG` in `.env` back to the previous commit ID and run `docker compose up -d`.
 
+### Clean up
+
+Keep the running version and the one before it, so a rollback is always possible. After a successful deploy, remove the images from two versions ago and build cache older than 30 days:
+
+```bash
+docker image ls --filter 'reference=movie-picker*'
+docker image rm movie-picker:OLD_TAG movie-picker-sync:OLD_TAG
+docker builder prune -f --filter until=720h
+docker system df
+```
+
+Docker refuses to remove an image that a running container uses, so the live version is safe.
+
 ### Pool sync
 
 A weekly cron job (Mondays, 04:17 UTC) runs `docker compose run --rm -T sync` under `flock` and appends its output to a log file. The app picks up the new pool without a restart.
