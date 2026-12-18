@@ -10,7 +10,8 @@ services:
     restart: unless-stopped
     env_file: .env.local
     ports:
-      - "127.0.0.1:3000:3000"
+      # Host side: APP_PORT from .env (default 3000). Container side: always 3000.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     volumes:
       - ./data:/app/data:ro
     healthcheck:
