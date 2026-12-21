@@ -1,8 +1,10 @@
 export default function Home() {
   return (
-    <main>
-      <h1>The Movie Picker</h1>
-      <p>Work in progress.</p>
+    <main className="mx-auto max-w-md p-6">
+      <h1 className="font-display text-3xl font-extrabold text-accent">
+        The Movie Picker
+      </h1>
+      <p className="mt-2 text-muted">Work in progress.</p>
     </main>
   );
 }
