@@ -13,11 +13,25 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "The Movie Picker",
+  metadataBase: new URL("https://whatshouldiwatch.site"),
+  title: {
+    default: "The Movie Picker",
+    template: "%s · The Movie Picker",
+  },
+  description:
+    "Can't decide what to watch? Get a random pick from about 15,000 films.",
+  openGraph: {
+    type: "website",
+    siteName: "The Movie Picker",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#121212",
+  themeColor: "#a78bfa",
   colorScheme: "dark",
 };
 
