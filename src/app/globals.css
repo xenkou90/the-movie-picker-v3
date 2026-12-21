@@ -1,1 +1,31 @@
 @import "tailwindcss";
+
+@theme {
+  /* Only our palette exists: remove Tailwind's default colours. */
+  --color-*: initial;
+
+  --color-background: #121212;
+  --color-surface: #1c1a24;
+  --color-line: #3f3a4f;
+  --color-line-strong: #71717a;
+  --color-foreground: #ededed;
+  --color-muted: #a1a1aa;
+  --color-accent: #a78bfa;
+  --color-accent-hover: #c4b5fd;
+  --color-on-accent: #121212;
+  --color-brand: #200472;
+  --color-on-brand: #a78bfa;
+  --color-danger: #f87171;
+  --color-rating: #facc15;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+}
