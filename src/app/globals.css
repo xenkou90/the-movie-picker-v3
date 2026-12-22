@@ -28,4 +28,9 @@
   html {
     color-scheme: dark;
   }
+
+  /* While the phone menu (a modal dialog) is open, the page behind it can't scroll. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
 }
