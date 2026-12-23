@@ -78,7 +78,6 @@ Then open http://localhost:3000. The movie data needs a TMDB API Read Access Tok
 | `npm run sync`                        | Build the movie pool from TMDB into `data/pool.json` (needs the token) |
 | `npm run check-watched -- <file.csv>` | Show how a watched-list CSV matches the pool                           |
 | `npm run build`                       | Create a production build                                              |
-| `npm start`                           | Run the production build                                               |
 
 ## Running with Docker
 
@@ -101,6 +100,8 @@ echo "APP_PORT=3002" >> .env
 `.env` is read by `docker compose` itself to fill in `compose.yaml`; the app's secrets stay in `.env.local`.
 
 The app reads `data/pool.json` read-only and picks up a new pool without a restart.
+
+To check the production version on your machine, run it with Docker (`docker compose up -d --build`): it's the same image and the same standalone server as in production. There is no `npm start`, because the app is built as a standalone server, which `next start` doesn't support.
 
 ## Deployment
 
