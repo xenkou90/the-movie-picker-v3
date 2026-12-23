@@ -69,6 +69,7 @@ Then open http://localhost:3000. The movie data needs a TMDB API Read Access Tok
 | Command                               | What it does                                                           |
 | ------------------------------------- | ---------------------------------------------------------------------- |
 | `npm run dev`                         | Start the development server                                           |
+| `npm run dev:phone`                   | Start the development server for a phone on USB (see below)            |
 | `npm run format`                      | Format all files with Prettier                                         |
 | `npm run format:check`                | Check formatting without changing files                                |
 | `npm run lint`                        | Check the code with ESLint                                             |
@@ -102,6 +103,34 @@ echo "APP_PORT=3002" >> .env
 The app reads `data/pool.json` read-only and picks up a new pool without a restart.
 
 To check the production version on your machine, run it with Docker (`docker compose up -d --build`): it's the same image and the same standalone server as in production. There is no `npm start`, because the app is built as a standalone server, which `next start` doesn't support.
+
+## Testing on an Android phone
+
+With a USB cable, Chrome on an Android phone opens the app as `localhost`, so features that need a secure page (such as copying to the clipboard) work, and Chrome on the computer can show DevTools for the page on the phone. This uses Google's `adb` tool; Chrome's built-in USB discovery can stay stuck on "Pending authentication" on some phones.
+
+One-time setup:
+
+1. On the phone, turn on **Developer options** and **USB debugging**.
+2. On Windows, download Google's [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and extract it, for example to `C:\platform-tools`.
+3. Connect the phone, run `.\adb devices` in PowerShell in the folder that contains `adb.exe`, and allow USB debugging on the phone. The phone is then listed as `device`.
+
+Each time the cable is connected (PowerShell, same folder):
+
+```powershell
+.\adb reverse tcp:3000 tcp:3000
+.\adb forward tcp:9222 localabstract:chrome_devtools_remote
+```
+
+Then start the app and open `localhost:3000` in Chrome on the phone:
+
+```bash
+npm run dev:phone              # the development server
+docker compose up -d --build   # or the production version
+```
+
+`dev:phone` listens on `0.0.0.0` because under WSL 2, Windows forwards the dev server only on its IPv6 address, while `adb` connects over IPv4.
+
+For DevTools, open `chrome://inspect/#devices` in Chrome on the computer, choose **Configure…**, add `localhost:9222`, and click **inspect** under **Remote Target**.
 
 ## Deployment
 
