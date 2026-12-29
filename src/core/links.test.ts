@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imdbUrl, letterboxdUrl } from "./links";
+import { imdbUrl, letterboxdUrl, trailerSearchUrl } from "./links";
 
 describe("imdbUrl", () => {
   it("links to the film's IMDb page", () => {
@@ -19,5 +19,31 @@ describe("imdbUrl", () => {
 describe("letterboxdUrl", () => {
   it("links to Letterboxd's TMDB lookup, which redirects to the film", () => {
     expect(letterboxdUrl(807)).toBe("https://letterboxd.com/tmdb/807");
+  });
+});
+
+describe("trailerSearchUrl", () => {
+  it("searches YouTube for the title, the year and the word trailer", () => {
+    expect(trailerSearchUrl("Se7en", 1995)).toBe(
+      "https://www.youtube.com/results?search_query=Se7en+1995+trailer",
+    );
+  });
+
+  it("leaves out the year when it is unknown", () => {
+    expect(trailerSearchUrl("Se7en", null)).toBe(
+      "https://www.youtube.com/results?search_query=Se7en+trailer",
+    );
+  });
+
+  it("encodes characters that have a meaning in URLs", () => {
+    expect(trailerSearchUrl("Fast & Furious", 2009)).toBe(
+      "https://www.youtube.com/results?search_query=Fast+%26+Furious+2009+trailer",
+    );
+  });
+
+  it("encodes accented letters", () => {
+    expect(trailerSearchUrl("Amélie", 2001)).toBe(
+      "https://www.youtube.com/results?search_query=Am%C3%A9lie+2001+trailer",
+    );
   });
 });

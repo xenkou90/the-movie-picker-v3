@@ -10,3 +10,9 @@ export function imdbUrl(imdbId: string | null): string | null {
 export function letterboxdUrl(tmdbId: number): string {
   return `https://letterboxd.com/tmdb/${tmdbId}`;
 }
+
+/** A YouTube search for the film's trailer: "Se7en 1995 trailer". */
+export function trailerSearchUrl(title: string, year: number | null): string {
+  const query = year === null ? `${title} trailer` : `${title} ${year} trailer`;
+  return `https://www.youtube.com/results?${new URLSearchParams({ search_query: query })}`;
+}
