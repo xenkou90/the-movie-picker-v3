@@ -16,3 +16,11 @@ export function trailerSearchUrl(title: string, year: number | null): string {
   const query = year === null ? `${title} trailer` : `${title} ${year} trailer`;
   return `https://www.youtube.com/results?${new URLSearchParams({ search_query: query })}`;
 }
+
+/** The YouTube video, or null when the key isn't a valid YouTube video ID. */
+export function youtubeUrl(key: string | null): string | null {
+  if (key === null || !/^[A-Za-z0-9_-]{11}$/.test(key)) {
+    return null;
+  }
+  return `https://www.youtube.com/watch?v=${key}`;
+}

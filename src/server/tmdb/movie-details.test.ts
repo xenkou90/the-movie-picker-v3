@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MovieDetails } from "@/core/movie";
-import { toMovieDetails } from "./movie-details";
-import type { TmdbMovieDetails } from "./schemas";
+import { pickTrailerKey, toMovieDetails } from "./movie-details";
+import type { TmdbMovieDetails, TmdbVideo } from "./schemas";
 
 const HEAT: TmdbMovieDetails = {
   id: 949,
@@ -34,6 +34,7 @@ describe("toMovieDetails", () => {
       genres: ["Crime", "Drama"],
       rating: 8,
       posterPath: "/umSVjVdbVwtx5ryCA2QXL44Durm.jpg",
+      trailerKey: null,
     });
   });
 
@@ -63,5 +64,89 @@ describe("toMovieDetails", () => {
       runtime: null,
       rating: null,
     });
+  });
+});
+
+/** A YouTube video in English, changed by `overrides`. */
+function video(overrides: Partial<TmdbVideo>): TmdbVideo {
+  return {
+    iso_639_1: "en",
+    key: "aaaaaaaaaaa",
+    site: "YouTube",
+    type: "Trailer",
+    official: true,
+    published_at: "2010-01-01T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+describe("pickTrailerKey", () => {
+  it("prefers an official trailer", () => {
+    expect(
+      pickTrailerKey([
+        video({ key: "unofficial1", official: false }),
+        video({ key: "official001" }),
+      ]),
+    ).toBe("official001");
+  });
+
+  it("picks the oldest of several official trailers", () => {
+    expect(
+      pickTrailerKey([
+        video({ key: "rerelease4K", published_at: "2023-03-14T16:00:00.000Z" }),
+        video({ key: "original195", published_at: "2014-02-28T19:27:44.000Z" }),
+      ]),
+    ).toBe("original195");
+  });
+
+  it.each([
+    [
+      "any trailer before an official teaser",
+      [
+        video({ key: "teaser00001", type: "Teaser" }),
+        video({ key: "unofficial1", official: false }),
+      ],
+      "unofficial1",
+    ],
+    [
+      "an official teaser when there is no trailer",
+      [
+        video({ key: "teaserunoff", type: "Teaser", official: false }),
+        video({ key: "teaser00001", type: "Teaser" }),
+      ],
+      "teaser00001",
+    ],
+    [
+      "any teaser as the last choice",
+      [video({ key: "teaserunoff", type: "Teaser", official: false })],
+      "teaserunoff",
+    ],
+  ])("takes %s", (_case, videos, expected) => {
+    expect(pickTrailerKey(videos)).toBe(expected);
+  });
+
+  it.each([
+    ["no videos", []],
+    [
+      "only clips and featurettes",
+      [video({ type: "Clip" }), video({ type: "Featurette" })],
+    ],
+    ["only videos that are not on YouTube", [video({ site: "Vimeo" })]],
+    [
+      "only trailers in other languages",
+      [video({ iso_639_1: "fr" }), video({ iso_639_1: null })],
+    ],
+  ])("returns null for %s", (_case, videos) => {
+    expect(pickTrailerKey(videos)).toBeNull();
+  });
+});
+
+describe("toMovieDetails with videos", () => {
+  it("passes on the chosen trailer's key", () => {
+    const details = toMovieDetails({
+      ...HEAT,
+      videos: { results: [video({ key: "znmZoVkCjpI" })] },
+    });
+    expect(details.trailerKey).toBe("znmZoVkCjpI");
   });
 });

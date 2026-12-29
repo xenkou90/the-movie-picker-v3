@@ -95,7 +95,7 @@ async function detailsResponse(
   cacheControl: string,
 ): Promise<Response> {
   try {
-    const details = await client.getMovieDetails(tmdbId);
+    const details = await client.getMovieDetails(tmdbId, { videos: true });
     return Response.json(toMovieDetails(details), {
       headers: { "Cache-Control": cacheControl },
     });

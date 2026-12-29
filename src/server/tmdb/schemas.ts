@@ -19,6 +19,15 @@ export const tmdbDiscoverPageSchema = z.object({
   results: z.array(tmdbDiscoverMovieSchema),
 });
 
+export const tmdbVideoSchema = z.object({
+  iso_639_1: z.string().nullable(),
+  key: z.string(),
+  site: z.string(),
+  type: z.string(),
+  official: z.boolean(),
+  published_at: z.string(),
+});
+
 export const tmdbMovieDetailsSchema = z.object({
   id: z.number().int().positive(),
   imdb_id: z.string().nullable(),
@@ -31,8 +40,15 @@ export const tmdbMovieDetailsSchema = z.object({
   poster_path: z.string().nullable(),
   vote_average: z.number(),
   vote_count: z.number(),
+  // Only there when asked for (append_to_response=videos). A broken list
+  // becomes undefined, so it can never break the details themselves.
+  videos: z
+    .object({ results: z.array(tmdbVideoSchema) })
+    .optional()
+    .catch(undefined),
 });
 
 export type TmdbDiscoverMovie = z.infer<typeof tmdbDiscoverMovieSchema>;
 export type TmdbDiscoverPage = z.infer<typeof tmdbDiscoverPageSchema>;
 export type TmdbMovieDetails = z.infer<typeof tmdbMovieDetailsSchema>;
+export type TmdbVideo = z.infer<typeof tmdbVideoSchema>;

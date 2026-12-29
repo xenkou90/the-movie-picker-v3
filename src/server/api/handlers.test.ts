@@ -110,7 +110,7 @@ describe("handlePick", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect(client.getMovieDetails).toHaveBeenCalledWith(949);
+    expect(client.getMovieDetails).toHaveBeenCalledWith(949, { videos: true });
     await expect(response.json()).resolves.toMatchObject({
       tmdbId: 949,
       title: "Movie 949",
