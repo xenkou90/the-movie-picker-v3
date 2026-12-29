@@ -1,5 +1,5 @@
 import type { MovieDetails } from "@/core/movie";
-import type { TmdbMovieDetails } from "./schemas";
+import type { TmdbMovieDetails, TmdbVideo } from "./schemas";
 
 /** Converts TMDB's movie details into the shape our API returns. */
 export function toMovieDetails(tmdb: TmdbMovieDetails): MovieDetails {
@@ -22,5 +22,39 @@ export function toMovieDetails(tmdb: TmdbMovieDetails): MovieDetails {
     rating:
       tmdb.vote_count === 0 ? null : Math.round(tmdb.vote_average * 10) / 10,
     posterPath: tmdb.poster_path,
+    trailerKey: pickTrailerKey(tmdb.videos?.results ?? []),
   };
+}
+
+/** What counts as "the trailer", best first. */
+const TRAILER_PREFERENCES = [
+  { type: "Trailer", officialOnly: true },
+  { type: "Trailer", officialOnly: false },
+  { type: "Teaser", officialOnly: true },
+  { type: "Teaser", officialOnly: false },
+] as const;
+
+/**
+ * The YouTube key of the film's trailer: English, on YouTube, following
+ * TRAILER_PREFERENCES, and the oldest (the original trailer) when several
+ * match. Null when nothing matches, so the card falls back to a search.
+ */
+export function pickTrailerKey(videos: readonly TmdbVideo[]): string | null {
+  const candidates = videos.filter(
+    (video) => video.site === "YouTube" && video.iso_639_1 === "en",
+  );
+
+  for (const { type, officialOnly } of TRAILER_PREFERENCES) {
+    const matches = candidates.filter(
+      (video) => video.type === type && (video.official || !officialOnly),
+    );
+    // ISO dates ("2014-02-28T19:27:44.000Z") sort in time order as text.
+    const oldest = matches.toSorted((a, b) =>
+      a.published_at.localeCompare(b.published_at),
+    )[0];
+    if (oldest) {
+      return oldest.key;
+    }
+  }
+  return null;
 }

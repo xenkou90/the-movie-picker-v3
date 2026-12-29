@@ -1,7 +1,12 @@
 import { Overview } from "@/components/overview";
 import { formatReleaseDate } from "@/core/dates";
 import { formatRating, formatRuntime } from "@/core/format";
-import { imdbUrl, letterboxdUrl, trailerSearchUrl } from "@/core/links";
+import {
+  imdbUrl,
+  letterboxdUrl,
+  trailerSearchUrl,
+  youtubeUrl,
+} from "@/core/links";
 import type { MovieDetails } from "@/core/movie";
 import { posterSrcSet, posterUrl } from "@/core/poster";
 
@@ -20,6 +25,7 @@ export function MovieCard({ movie }: MovieCardProps) {
   const runtime = formatRuntime(movie.runtime);
   const rating = formatRating(movie.rating);
   const imdb = imdbUrl(movie.imdbId);
+  const trailer = youtubeUrl(movie.trailerKey);
 
   return (
     <article className="rounded-2xl border border-line bg-surface p-5 md:grid md:grid-cols-[18rem_1fr] md:gap-8 md:p-6">
@@ -89,9 +95,11 @@ export function MovieCard({ movie }: MovieCardProps) {
             href={letterboxdUrl(movie.tmdbId)}
             label="Letterboxd"
           />
+          {/* The real trailer when TMDB has one, otherwise a YouTube search. */}
           <ExternalButton
-            href={trailerSearchUrl(movie.title, movie.year)}
+            href={trailer ?? trailerSearchUrl(movie.title, movie.year)}
             label="Trailer"
+            hint={trailer ? undefined : "YouTube search"}
           />
           {/* Copying comes in a later step; for now only its look. */}
           {/* Without IMDb there are 3 buttons, so the last one takes the full row. */}
@@ -107,12 +115,21 @@ export function MovieCard({ movie }: MovieCardProps) {
   );
 }
 
-function ExternalButton({ href, label }: { href: string; label: string }) {
+type ExternalButtonProps = {
+  href: string;
+  label: string;
+  /** Extra words for screen readers, before "opens in a new tab". */
+  hint?: string;
+};
+
+function ExternalButton({ href, label, hint }: ExternalButtonProps) {
   return (
     <a href={href} target="_blank" rel="noopener" className={BUTTON}>
       {label}
       <span aria-hidden="true">&nbsp;↗</span>
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only">
+        {` (${hint ? `${hint}, ` : ""}opens in a new tab)`}
+      </span>
     </a>
   );
 }

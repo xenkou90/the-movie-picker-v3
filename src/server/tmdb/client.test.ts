@@ -44,6 +44,60 @@ function fakeFetch(body: unknown, status = 200) {
 }
 
 describe("createTmdbClient", () => {
+  it("asks for the videos only when asked", async () => {
+    const fetchFn = fakeFetch(HEAT_DETAILS);
+    const client = createTmdbClient("test-token", fetchFn);
+
+    await client.getMovieDetails(949, { videos: true });
+    await client.getMovieDetails(949);
+
+    expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
+      "https://api.themoviedb.org/3/movie/949?language=en-US&append_to_response=videos",
+      "https://api.themoviedb.org/3/movie/949?language=en-US",
+    ]);
+  });
+
+  it("keeps the videos TMDB sends", async () => {
+    const video = {
+      iso_639_1: "en",
+      key: "znmZoVkCjpI",
+      site: "YouTube",
+      type: "Trailer",
+      official: true,
+      published_at: "2014-02-28T19:27:44.000Z",
+      size: 1080,
+    };
+    const client = createTmdbClient(
+      "test-token",
+      fakeFetch({ ...HEAT_DETAILS, videos: { results: [video] } }),
+    );
+
+    const details = await client.getMovieDetails(949, { videos: true });
+
+    expect(details.videos?.results).toEqual([
+      {
+        iso_639_1: "en",
+        key: "znmZoVkCjpI",
+        site: "YouTube",
+        type: "Trailer",
+        official: true,
+        published_at: "2014-02-28T19:27:44.000Z",
+      },
+    ]);
+  });
+
+  it("ignores a broken video list instead of failing the details", async () => {
+    const client = createTmdbClient(
+      "test-token",
+      fakeFetch({ ...HEAT_DETAILS, videos: { results: [{ key: 42 }] } }),
+    );
+
+    const details = await client.getMovieDetails(949, { videos: true });
+
+    expect(details.title).toBe("Heat");
+    expect(details.videos).toBeUndefined();
+  });
+
   it("gets movie details and keeps only the fields we use", async () => {
     const client = createTmdbClient("test-token", fakeFetch(HEAT_DETAILS));
     const details = await client.getMovieDetails(949);

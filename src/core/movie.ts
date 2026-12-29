@@ -16,4 +16,6 @@ export interface MovieDetails {
   rating: number | null;
   /** A TMDB image path like "/umSVjVdbVwtx5ryCA2QXL44Durm.jpg". */
   posterPath: string | null;
+  /** The YouTube ID of the film's trailer, or null when TMDB has none. */
+  trailerKey: string | null;
 }

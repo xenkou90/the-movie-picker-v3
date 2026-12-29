@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imdbUrl, letterboxdUrl, trailerSearchUrl } from "./links";
+import { imdbUrl, letterboxdUrl, trailerSearchUrl, youtubeUrl } from "./links";
 
 describe("imdbUrl", () => {
   it("links to the film's IMDb page", () => {
@@ -45,5 +45,22 @@ describe("trailerSearchUrl", () => {
     expect(trailerSearchUrl("Amélie", 2001)).toBe(
       "https://www.youtube.com/results?search_query=Am%C3%A9lie+2001+trailer",
     );
+  });
+});
+
+describe("youtubeUrl", () => {
+  it("links to the YouTube video", () => {
+    expect(youtubeUrl("znmZoVkCjpI")).toBe(
+      "https://www.youtube.com/watch?v=znmZoVkCjpI",
+    );
+  });
+
+  it.each([
+    ["no key", null],
+    ["an empty string", ""],
+    ["a key that is too short", "znmZoVk"],
+    ["a key with other characters", "znmZoVkCjp?"],
+  ])("returns null for %s", (_case, key) => {
+    expect(youtubeUrl(key)).toBeNull();
   });
 });

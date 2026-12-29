@@ -15,6 +15,7 @@ const EXAMPLE_MOVIE: MovieDetails = {
   genres: ["Crime", "Mystery", "Thriller"],
   rating: 8.4,
   posterPath: "/191nKfP0ehp3uIvWqgPbFmI4lv9.jpg",
+  trailerKey: "vr3UZ-axauU",
 };
 
 export default function Home() {

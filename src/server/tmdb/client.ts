@@ -14,9 +14,16 @@ export interface DiscoverQuery {
   minVotes: number;
   minRuntime: number;
 }
+export interface DetailsOptions {
+  /** Also ask for the film's videos (trailers, teasers, clips...). */
+  videos?: boolean;
+}
 export interface TmdbClient {
   discoverMovies(query: DiscoverQuery): Promise<TmdbDiscoverPage>;
-  getMovieDetails(tmdbId: number): Promise<TmdbMovieDetails>;
+  getMovieDetails(
+    tmdbId: number,
+    options?: DetailsOptions,
+  ): Promise<TmdbMovieDetails>;
 }
 
 /** Thrown when TMDB answers with an error or with data we don't expect. */
@@ -87,7 +94,11 @@ export function createTmdbClient(
         },
         tmdbDiscoverPageSchema,
       ),
-    getMovieDetails: (tmdbId) =>
-      get(`/movie/${tmdbId}`, {}, tmdbMovieDetailsSchema),
+    getMovieDetails: (tmdbId, options = {}) =>
+      get(
+        `/movie/${tmdbId}`,
+        options.videos ? { append_to_response: "videos" } : {},
+        tmdbMovieDetailsSchema,
+      ),
   };
 }
