@@ -34,9 +34,11 @@ The goal is the same idea and visual identity, rebuilt mobile-first, with typed 
 
 ## Architecture
 
-- `src/app` holds the Next.js pages, layouts and (later) API routes.
+- `src/app` holds the Next.js pages, layouts and API routes.
 - `src/core` holds plain TypeScript logic shared by the browser, the server and a future phone app. It may not import React, Next.js, Node.js built-ins or app code; ESLint enforces this.
 - `src/server` holds server-only code: the environment, the TMDB client and the movie pool.
+- `src/client` holds browser-side code that talks to our own API, such as picking a movie.
+- `src/components` holds the React components: the header and menu, the movie card and the picker.
 - `scripts` holds command-line tools: the TMDB sync and a watched-list check. They reuse the same code as the app.
 - Key decisions are recorded as short Architecture Decision Records:
   - [0001. Store the movie pool as a JSON file, not in a database](docs/decisions/0001-json-movie-pool.md)
