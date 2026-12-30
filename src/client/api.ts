@@ -41,7 +41,7 @@ export async function pickMovie(
 }
 
 /** Our own API sends MovieDetails; a quick check guards against surprises. */
-function isMovie(body: unknown): body is MovieDetails {
+export function isMovie(body: unknown): body is MovieDetails {
   return (
     typeof body === "object" &&
     body !== null &&

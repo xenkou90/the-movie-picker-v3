@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { pickMovie, type PickError } from "@/client/api";
+import { clearLastPick, loadLastPick, saveLastPick } from "@/client/last-pick";
 import { MovieCard } from "@/components/movie-card";
 import { MovieCardSkeleton } from "@/components/movie-card-skeleton";
 import type { MovieDetails } from "@/core/movie";
@@ -36,6 +37,19 @@ export function Picker() {
   // Don't leave the timer running if the page goes away mid-pick.
   useEffect(() => () => clearTimeout(slowTimer.current), []);
 
+  // After a refresh, bring back this tab's last pick. The server can't know
+  // it, so this runs in the browser, right after the page loads.
+  useEffect(() => {
+    const movie = loadLastPick();
+    if (movie === null) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser-only storage after hydration
+    setState((current) =>
+      current.status === "idle"
+        ? { status: "done", outcome: { kind: "movie", movie } }
+        : current,
+    );
+  }, []);
+
   async function pick() {
     if (loading) return;
     setState((current) => ({
@@ -52,6 +66,8 @@ export function Picker() {
     const result = await pickMovie();
 
     clearTimeout(slowTimer.current);
+    if (result.ok) saveLastPick(result.movie);
+    else clearLastPick();
     setState({
       status: "done",
       outcome: result.ok
