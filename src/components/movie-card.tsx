@@ -48,7 +48,13 @@ export function MovieCard({ movie }: MovieCardProps) {
       )}
 
       <div className="mt-5 md:mt-0">
-        <h2 className="font-display text-2xl font-bold">{movie.title}</h2>
+        {/* tabIndex={-1}: the picker can move focus here after a new pick. */}
+        <h2
+          tabIndex={-1}
+          className="font-display text-2xl font-bold focus:outline-none"
+        >
+          {movie.title}
+        </h2>
         {movie.originalTitle && (
           <p className="mt-1 text-muted">{movie.originalTitle}</p>
         )}

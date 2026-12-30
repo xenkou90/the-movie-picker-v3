@@ -20,6 +20,14 @@ type PickerState =
 /** After this long, a pick counts as slow and the skeleton appears. */
 const SLOW_AFTER_MS = 300;
 
+/**
+ * Which button started a pick. After the result arrives:
+ * - "top" ("Pick for me!"): nothing moves, focus stays on the button;
+ * - "bottom" ("Pick another"): scroll to the result and focus it;
+ * - "retry" ("Try again"): focus the result; it's already in view.
+ */
+type PickSource = "top" | "bottom" | "retry";
+
 const ERROR_MESSAGES: Record<PickError, string> = {
   "pool-unavailable":
     "The movie list isn't ready right now. Please try again in a minute.",
@@ -33,6 +41,8 @@ export function Picker() {
   const [state, setState] = useState<PickerState>({ status: "idle" });
   const slowTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const loading = state.status === "loading";
+  const resultArea = useRef<HTMLDivElement>(null);
+  const pickedFrom = useRef<PickSource>("top");
 
   // Don't leave the timer running if the page goes away mid-pick.
   useEffect(() => () => clearTimeout(slowTimer.current), []);
@@ -50,8 +60,33 @@ export function Picker() {
     );
   }, []);
 
-  async function pick() {
+  // Once a result is on screen, scroll to it and/or focus it, depending on
+  // which button started the pick (see PickSource).
+  useEffect(() => {
+    if (state.status !== "done" || pickedFrom.current === "top") return;
+    const source = pickedFrom.current;
+    pickedFrom.current = "top";
+    const area = resultArea.current;
+    if (area === null) return;
+    if (source === "bottom") {
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      area.scrollIntoView({
+        behavior: reduceMotion ? "instant" : "smooth",
+        block: "start",
+      });
+    }
+    // The card's title or the error message: both have tabIndex={-1}, which
+    // lets code focus them without adding them to the Tab order.
+    area
+      .querySelector<HTMLElement>('[tabindex="-1"]')
+      ?.focus({ preventScroll: true });
+  }, [state]);
+
+  async function pick(source: PickSource) {
     if (loading) return;
+    pickedFrom.current = source;
     setState((current) => ({
       status: "loading",
       previous: current.status === "done" ? current.outcome : null,
@@ -83,23 +118,22 @@ export function Picker() {
         ? state.previous
         : null;
 
+  const showPickAnother =
+    state.status === "loading"
+      ? state.previous?.kind === "movie"
+      : shown?.kind === "movie";
+
   return (
     <>
       <div className="flex flex-col items-center gap-3 text-center md:flex-row md:justify-center md:gap-6">
         <h1 className="text-muted md:text-lg">
           Can&apos;t decide? Let us pick.
         </h1>
-        {/* aria-disabled, not disabled: a disabled button would lose the
-            keyboard focus, and focus should stay here for the next pick. */}
-        <button
-          type="button"
-          onClick={pick}
-          aria-disabled={loading}
-          className="flex items-center gap-3 rounded-2xl bg-accent px-8 py-4 font-display text-xl font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent aria-disabled:cursor-wait"
-        >
-          {loading && <Spinner />}
-          {loading ? "Picking…" : "Pick for me!"}
-        </button>
+        <PickButton
+          label="Pick for me!"
+          loading={loading}
+          onClick={() => pick("top")}
+        />
       </div>
 
       <p aria-live="polite" className="sr-only">
@@ -107,7 +141,7 @@ export function Picker() {
       </p>
 
       {(shown || (state.status === "loading" && state.slow)) && (
-        <div className="mt-6">
+        <div ref={resultArea} className="mt-6 scroll-mt-4">
           {state.status === "loading" && state.slow ? (
             <MovieCardSkeleton />
           ) : shown?.kind === "movie" ? (
@@ -118,11 +152,23 @@ export function Picker() {
             <FadeIn key={shown.error}>
               <PickErrorPanel
                 message={ERROR_MESSAGES[shown.error]}
-                onRetry={pick}
+                onRetry={() => pick("retry")}
                 loading={loading}
               />
             </FadeIn>
           ) : null}
+        </div>
+      )}
+
+      {/* On phones the top button is far away once you've read the card. */}
+      {showPickAnother && (
+        <div className="mt-4 md:hidden">
+          <PickButton
+            label="Pick another"
+            loading={loading}
+            onClick={() => pick("bottom")}
+            className="w-full justify-center"
+          />
         </div>
       )}
     </>
@@ -147,6 +193,32 @@ function FadeIn({ children }: { children: ReactNode }) {
   );
 }
 
+function PickButton({
+  label,
+  loading,
+  onClick,
+  className = "",
+}: {
+  label: string;
+  loading: boolean;
+  onClick: () => void;
+  className?: string;
+}) {
+  return (
+    // aria-disabled, not disabled: a disabled button would lose the keyboard
+    // focus, and focus should stay here for the next pick.
+    <button
+      type="button"
+      onClick={onClick}
+      aria-disabled={loading}
+      className={`flex items-center gap-3 rounded-2xl bg-accent px-8 py-4 font-display text-xl font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent aria-disabled:cursor-wait ${className}`}
+    >
+      {loading && <Spinner />}
+      {loading ? "Picking…" : label}
+    </button>
+  );
+}
+
 function PickErrorPanel({
   message,
   onRetry,
@@ -158,7 +230,9 @@ function PickErrorPanel({
 }) {
   return (
     <div className="rounded-2xl border border-line bg-surface p-6 text-center">
-      <p className="font-semibold text-danger">{message}</p>
+      <p tabIndex={-1} className="font-semibold text-danger focus:outline-none">
+        {message}
+      </p>
       <button
         type="button"
         onClick={onRetry}
