@@ -1,6 +1,7 @@
+import { CopyTitleButton } from "@/components/copy-title-button";
 import { Overview } from "@/components/overview";
 import { formatReleaseDate } from "@/core/dates";
-import { formatRating, formatRuntime } from "@/core/format";
+import { formatRating, formatRuntime, titleWithYear } from "@/core/format";
 import {
   imdbUrl,
   letterboxdUrl,
@@ -107,14 +108,11 @@ export function MovieCard({ movie }: MovieCardProps) {
             label="Trailer"
             hint={trailer ? undefined : "YouTube search"}
           />
-          {/* Copying comes in a later step; for now only its look. */}
           {/* Without IMDb there are 3 buttons, so the last one takes the full row. */}
-          <button
-            type="button"
+          <CopyTitleButton
+            text={titleWithYear(movie.title, movie.year)}
             className={imdb ? BUTTON : `${BUTTON} col-span-2`}
-          >
-            Copy title
-          </button>
+          />
         </div>
       </div>
     </article>
